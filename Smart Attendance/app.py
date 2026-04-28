@@ -2,6 +2,7 @@
 Smart Attendance Alert System
 Main Flask Application Entry Point
 """
+import traceback
 
 from dotenv import load_dotenv
 load_dotenv()  # Load .env BEFORE config reads os.environ
@@ -59,6 +60,23 @@ def create_app():
             "SNS_TOPIC_ARN":           os.environ.get("SNS_TOPIC_ARN",           "NOT SET"),
         }
         return jsonify(status), 200 if status["ok"] else 503
+
+    # ── Global error handlers ──────────────────────────────────────────────
+    @app.errorhandler(500)
+    def internal_error(e):
+        """
+        Returns the full traceback as plain text so you can read it
+        directly in the browser during debugging on EC2.
+        Remove / restrict this handler before going to production.
+        """
+        tb = traceback.format_exc()
+        logger.error("Unhandled 500 error:\n%s", tb)
+        from flask import Response
+        return Response(
+            f"<h2>Internal Server Error – Debug Info</h2><pre>{tb}</pre>",
+            status=500,
+            mimetype="text/html",
+        )
 
     return app
 

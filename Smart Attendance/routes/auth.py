@@ -88,7 +88,7 @@ def register_page():
             except Exception as e:
                 logger.error("DynamoDB error on register check: %s", e)
                 flash("Service temporarily unavailable. Please try again.", "error")
-                return render_template("register.html")
+                return render_template("register.html", form={})
 
         if errors:
             for e in errors:
