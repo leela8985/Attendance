@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Create Course{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('faculty.dashboard') }}" class="back-link">← Back to Dashboard</a>
+    <h1 class="page-title">Create New Course</h1>
+    <p class="page-sub">Fill in the details below. Students will be able to self-enroll once created.</p>
+  </div>
+</div>
+
+<div class="auth-wrapper" style="padding-top:1rem;">
+  <div class="card" style="max-width:520px;width:100%;padding:2rem;">
+    <form method="POST" action="{{ url_for('faculty.create_course_page') }}" novalidate>
+
+      <div class="form-group">
+        <label class="form-label">Course Name</label>
+        <div class="input-wrapper">
+          <span class="input-icon">📚</span>
+          <input type="text" name="course_name" class="form-input"
+                 placeholder="e.g. Data Structures and Algorithms"
+                 required autofocus />
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:1.2rem;">
+        <label class="form-label">Course Code</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔖</span>
+          <input type="text" name="course_code" class="form-input"
+                 placeholder="e.g. CS301"
+                 style="text-transform:uppercase;"
+                 required />
+        </div>
+        <small style="color:#94a3b8;">Students will use this code to identify the course.</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:1.8rem;">
+        ➕ Create Course
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

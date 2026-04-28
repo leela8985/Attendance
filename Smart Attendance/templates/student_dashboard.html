@@ -9,7 +9,9 @@
   </div>
 </div>
 
+<!-- ── Enrolled Courses ─────────────────────────────────────────────── -->
 {% if courses %}
+<h2 class="section-title">📋 My Courses</h2>
 <div class="card-grid">
   {% for c in courses %}
   <div class="course-card {% if c.below_threshold %}course-card-danger{% endif %}">
@@ -27,15 +29,50 @@
     </div>
     <p class="threshold-note">Minimum required: {{ threshold }}%</p>
     <a href="{{ url_for('student.view_attendance', course_id=c.course_id) }}"
-       class="btn btn-outline btn-sm mt-2">View Details →</a>
+       class="btn btn-outline btn-sm mt-2">View Details by Date →</a>
   </div>
   {% endfor %}
 </div>
 {% else %}
 <div class="empty-state">
-  <div class="empty-icon">📭</div>
-  <h3>Not enrolled in any course</h3>
-  <p>Contact your administrator to enroll you in courses.</p>
+  <div class="empty-icon">📋</div>
+  <h3>Not enrolled in any course yet</h3>
+  <p>Enroll in a course below to start tracking attendance.</p>
 </div>
 {% endif %}
+
+<!-- ── Available Courses to Enroll ──────────────────────────────────── -->
+{% if available %}
+<h2 class="section-title" style="margin-top:2.5rem;">🎓 Available Courses — Enroll Now</h2>
+<div class="card-grid">
+  {% for c in available %}
+  <div class="course-card enroll-card">
+    <div class="course-card-header">
+      <span class="course-code-badge">{{ c.course_code }}</span>
+      <span class="enroll-badge">Open</span>
+    </div>
+    <h3 class="course-name">{{ c.course_name }}</h3>
+    <form method="POST" action="{{ url_for('student.enroll', course_id=c.course_id) }}">
+      <button type="submit" class="btn btn-primary btn-sm btn-full mt-2">
+        ➕ Enroll in this Course
+      </button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% elif not courses %}
+<div class="empty-state" style="margin-top:1.5rem;">
+  <div class="empty-icon">⏳</div>
+  <h3>No courses available yet</h3>
+  <p>Ask your faculty to create a course — it will appear here once created.</p>
+</div>
+{% endif %}
+
+<style>
+.section-title { font-size:1.1rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; margin-bottom:1rem; }
+.enroll-card { border: 1px solid rgba(99,102,241,.4); }
+.enroll-badge { font-size:.75rem; background:rgba(99,102,241,.2); color:#818cf8; padding:.2rem .6rem; border-radius:999px; }
+.btn-full { width:100%; text-align:center; }
+.mt-2 { margin-top:.75rem; display:block; }
+</style>
 {% endblock %}

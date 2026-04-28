@@ -7,6 +7,9 @@
     <h1 class="page-title">Faculty Dashboard</h1>
     <p class="page-sub">Welcome, <strong>{{ full_name }}</strong> — manage your courses below.</p>
   </div>
+  <a href="{{ url_for('faculty.create_course_page') }}" class="btn btn-primary">
+    ➕ Create New Course
+  </a>
 </div>
 
 {% if courses %}
@@ -15,9 +18,14 @@
   <div class="course-card">
     <div class="course-card-header">
       <span class="course-code-badge">{{ course.course_code }}</span>
-      <span class="course-menu">📚</span>
+      <span class="student-count-badge">👥 {{ course.student_count }} student{{ 's' if course.student_count != 1 }}</span>
     </div>
     <h3 class="course-name">{{ course.course_name }}</h3>
+
+    {% if course.student_count == 0 %}
+    <p class="no-students-note">⏳ No students enrolled yet. Share the course code with students.</p>
+    {% endif %}
+
     <div class="course-actions">
       <a href="{{ url_for('faculty.mark_attendance_page', course_id=course.course_id) }}"
          class="btn btn-primary btn-sm">✏️ Mark Attendance</a>
@@ -31,11 +39,16 @@
   </div>
   {% endfor %}
 </div>
+
 {% else %}
 <div class="empty-state">
   <div class="empty-icon">📭</div>
-  <h3>No courses assigned yet</h3>
-  <p>Contact your administrator to assign courses to your account.</p>
+  <h3>No courses yet</h3>
+  <p>Click <strong>"Create New Course"</strong> above to add your first course.<br>
+     Students will then be able to enroll and you can mark their attendance.</p>
+  <a href="{{ url_for('faculty.create_course_page') }}" class="btn btn-primary mt-3">
+    ➕ Create First Course
+  </a>
 </div>
 {% endif %}
 
@@ -44,7 +57,7 @@ async function sendAlerts(courseId, btn) {
   btn.disabled = true;
   btn.textContent = '⏳ Sending…';
   try {
-    const res = await fetch(`/faculty/send-alerts/${courseId}`, { method: 'POST' });
+    const res  = await fetch(`/faculty/send-alerts/${courseId}`, { method: 'POST' });
     const data = await res.json();
     alert(`✅ Alerts sent: ${data.sent} | Failed: ${data.failed}`);
   } catch(e) {
@@ -55,4 +68,11 @@ async function sendAlerts(courseId, btn) {
   }
 }
 </script>
+
+<style>
+.page-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+.student-count-badge { font-size:.8rem; background:rgba(255,255,255,.1); padding:.2rem .6rem; border-radius:999px; color:#94a3b8; }
+.no-students-note { font-size:.8rem; color:#f59e0b; margin:.5rem 0; }
+.mt-3 { margin-top:1rem; }
+</style>
 {% endblock %}

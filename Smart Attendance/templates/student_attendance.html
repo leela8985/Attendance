@@ -4,9 +4,12 @@
 {% block content %}
 <div class="page-header">
   <div>
-    <a href="{{ url_for('student.dashboard') }}" class="back-link">← Back</a>
+    <a href="{{ url_for('student.dashboard') }}" class="back-link">← Back to Dashboard</a>
     <h1 class="page-title">{{ course.course_name }}</h1>
-    <p class="page-sub">Your detailed attendance record</p>
+    <p class="page-sub">
+      <span class="course-code-badge">{{ course.course_code }}</span>
+      &nbsp; Your detailed attendance record
+    </p>
   </div>
   <div class="big-pct {% if percentage < threshold %}pct-red{% else %}pct-green{% endif %}">
     {{ percentage }}%
@@ -14,16 +17,47 @@
   </div>
 </div>
 
+<!-- ── Date Filter ──────────────────────────────────────────────────── -->
+<div class="card" style="padding:1rem 1.5rem; margin-bottom:1.5rem;">
+  <form method="GET" action="{{ url_for('student.view_attendance', course_id=course.course_id) }}"
+        style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+    <label style="color:#94a3b8; font-size:.9rem; font-weight:600;">📅 Filter by Date:</label>
+
+    <select name="date" class="form-input" style="max-width:220px; padding:.5rem .8rem;"
+            onchange="this.form.submit()">
+      <option value="">— All Dates —</option>
+      {% for d in all_dates %}
+      <option value="{{ d }}" {% if d == date_filter %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+
+    {% if date_filter %}
+    <a href="{{ url_for('student.view_attendance', course_id=course.course_id) }}"
+       class="btn btn-outline btn-sm">✖ Clear Filter</a>
+    {% endif %}
+
+    <span style="margin-left:auto; color:#94a3b8; font-size:.85rem;">
+      Showing <strong style="color:#e2e8f0;">{{ records|length }}</strong>
+      of <strong style="color:#e2e8f0;">{{ all_records|length }}</strong> records
+    </span>
+  </form>
+</div>
+
+<!-- ── Attendance Table ────────────────────────────────────────────── -->
 <div class="card">
   {% if records %}
   <div class="student-table-wrapper">
     <table class="data-table">
       <thead>
-        <tr><th>#</th><th>Date</th><th class="text-center">Status</th></tr>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th class="text-center">Status</th>
+        </tr>
       </thead>
       <tbody>
         {% for r in records %}
-        <tr>
+        <tr class="{% if r.status == 'present' %}row-present{% else %}row-absent{% endif %}">
           <td>{{ loop.index }}</td>
           <td>{{ r.date }}</td>
           <td class="text-center">
@@ -38,11 +72,42 @@
       </tbody>
     </table>
   </div>
+
+  <!-- Summary for current view -->
+  {% set present_count = records | selectattr("status","eq","present") | list | length %}
+  {% set absent_count  = records | length - present_count %}
+  <div class="attendance-summary">
+    <div class="summary-item summary-present">✅ Present: <strong>{{ present_count }}</strong></div>
+    <div class="summary-item summary-absent">❌ Absent: <strong>{{ absent_count }}</strong></div>
+    <div class="summary-item">📋 Total: <strong>{{ records|length }}</strong></div>
+  </div>
+
   {% else %}
   <div class="empty-state">
     <div class="empty-icon">📋</div>
+    {% if date_filter %}
+    <h3>No records for {{ date_filter }}</h3>
+    <p>Attendance hasn't been marked for this date yet.</p>
+    {% else %}
     <h3>No attendance records yet</h3>
+    <p>Attendance will appear here once your faculty marks it.</p>
+    {% endif %}
   </div>
   {% endif %}
 </div>
+
+<style>
+.row-present td { border-left: 3px solid #22c55e; }
+.row-absent  td { border-left: 3px solid #ef4444; }
+.attendance-summary {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(255,255,255,.07);
+  flex-wrap: wrap;
+}
+.summary-item  { font-size:.9rem; color:#94a3b8; }
+.summary-present strong { color:#22c55e; }
+.summary-absent  strong { color:#ef4444; }
+</style>
 {% endblock %}

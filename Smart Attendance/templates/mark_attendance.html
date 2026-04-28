@@ -72,8 +72,9 @@
     {% else %}
     <div class="empty-state">
       <div class="empty-icon">👥</div>
-      <h3>No students enrolled</h3>
-      <p>Ask the admin to enroll students in this course.</p>
+      <h3>No students enrolled yet</h3>
+      <p>Students can self-enroll by logging into their dashboard and clicking <strong>"Enroll in this Course"</strong>.</p>
+      <p style="color:#94a3b8; font-size:.85rem;">Share the course code <strong style="color:#818cf8;">{{ course.course_code }}</strong> with your students.</p>
     </div>
     {% endif %}
   </form>
